@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5/3/1 Log</title>
+<meta name="theme-color" content="#0d0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="5/3/1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;min-height:100%;background:#0d0e10;color:#f2f2f0;font:16px/1.4 system-ui,sans-serif}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+img{width:132px;height:132px;border-radius:28px}
+h1{margin:0;font-size:30px}p{margin:0;color:#8b8f98;max-width:320px}
+a.btn,button{display:block;width:100%;max-width:320px;box-sizing:border-box;padding:15px;border-radius:8px;border:0;font:700 18px system-ui,sans-serif;text-decoration:none;text-align:center}
+.go{background:#ff5a1f;color:#140800}.alt{background:#202228;color:#f2f2f0}
+#how{display:none}
+</style></head>
+<body><main>
+<img src="icon-512.png" alt="5/3/1 logo">
+<h1>5/3/1 Log</h1>
+<p>Install it once and it opens from your home screen like a normal app.</p>
+<button class="go" id="install" style="display:none">Install on this phone</button>
+<p id="how"></p>
+<a class="btn alt" id="open" href="#">Open the app now</a>
+</main>
+<script>
+// 1. Paste your Apps Script web app URL (the one ending in /exec):
+var APP_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+
+document.getElementById('open').href = APP_URL;
+var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+// Launched from the home-screen icon: go straight to the app. In a normal browser tab: stay here so you can install.
+if (standalone && APP_URL.indexOf('http') === 0) location.replace(APP_URL);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+
+var deferred;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault(); deferred = e;
+  document.getElementById('install').style.display = 'block';
+});
+document.getElementById('install').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; } };
+
+var how = document.getElementById('how'), ua = navigator.userAgent;
+if (/iphone|ipad/i.test(ua)) { how.style.display = 'block'; how.textContent = 'On iPhone: tap the Share button in Safari, then Add to Home Screen.'; }
+else if (/android/i.test(ua)) { how.style.display = 'block'; how.textContent = 'No install button? Open the Chrome menu (three dots) and tap Install app or Add to Home screen.'; }
+</script>
+</body></html>
